@@ -54,25 +54,26 @@ function priceLabel(price) {
   }
   return "$" + price;
 }
-
+const savedIds = [];
 // Build one menu card from one item.
 function cardHTML(item) {
+ const isSaved = savedIds.includes(item.id);
   return `
     <div class="col-12 md:col-6 lg:col-4">
       <div class="card h-100">
         <div class="card-body d-flex flex-column">
           <h3 class="card-title">${item.title}</h3>
           <p>${item.category} · ${priceLabel(item.price)}</p>
-          <button type="button" class="btn-solid theme-primary mt-auto save-btn"
-                  data-id="${item.id}" aria-pressed="false">Save</button>
+          <button type="button" class="btn-solid theme-primary mt-auto save-btn${isSaved ? " is-saved" : ""}"
+        data-id="${item.id}" aria-pressed="${isSaved}">${isSaved ? "Saved" : "Save"}</button>
         </div>
       </div>
     </div>`;
 }
 
 const tourList = document.querySelector("#tourList");
-tourList.innerHTML = items.map(cardHTML).join("");
-const savedIds = [];
+
+
 const savedCount = document.querySelector("#savedCount");
 
 // Toggle the clicked item's saved state and update the count.
@@ -93,3 +94,46 @@ tourList.addEventListener("click", event => {
   button.setAttribute("aria-pressed", isSaved);
   savedCount.textContent = savedIds.length;
 });
+const count = document.querySelector("#count");
+const searchBox = document.querySelector("#searchBox");
+const filterButtons = document.querySelectorAll(".filter-btn");
+
+let activeCategory = "All";
+let query = "";
+
+// Apply both filters and draw the matching cards.
+function update() {
+  const shown = items.filter(item =>
+    (activeCategory === "All" || item.category === activeCategory) &&
+    item.title.toLowerCase().includes(query)
+  );
+
+  if (shown.length === 0) {
+    tourList.innerHTML = "<p>No items match your search.</p>";
+  } else {
+    tourList.innerHTML = shown.map(cardHTML).join("");
+  }
+
+  count.textContent = `Showing ${shown.length} of ${items.length} items`;
+}
+
+filterButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    activeCategory = button.dataset.category;
+
+    filterButtons.forEach(filterButton => {
+      const isActive = filterButton === button;
+      filterButton.classList.toggle("is-active", isActive);
+      filterButton.setAttribute("aria-pressed", isActive);
+    });
+
+    update();
+  });
+});
+
+searchBox.addEventListener("input", () => {
+  query = searchBox.value.toLowerCase();
+  update();
+});
+
+update();
