@@ -45,3 +45,30 @@ themeBtn.addEventListener("click", () => {
   themeBtn.textContent = goDark ? "Light mode" : "Dark mode";
   themeBtn.setAttribute("aria-pressed", goDark);
 });
+// Return the display label for a menu price.
+function priceLabel(price) {
+  if (price === 0) {
+    return "Free";
+  } else if (price < 5) {
+    return "Under $5";
+  }
+  return "$" + price;
+}
+
+// Build one menu card from one item.
+function cardHTML(item) {
+  return `
+    <div class="col-12 md:col-6 lg:col-4">
+      <div class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <h3 class="card-title">${item.title}</h3>
+          <p>${item.category} · ${priceLabel(item.price)}</p>
+          <button type="button" class="btn-solid theme-primary mt-auto save-btn"
+                  data-id="${item.id}" aria-pressed="false">Save</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+const tourList = document.querySelector("#tourList");
+tourList.innerHTML = items.map(cardHTML).join("");
