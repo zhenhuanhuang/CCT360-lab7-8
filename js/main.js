@@ -72,3 +72,24 @@ function cardHTML(item) {
 
 const tourList = document.querySelector("#tourList");
 tourList.innerHTML = items.map(cardHTML).join("");
+const savedIds = [];
+const savedCount = document.querySelector("#savedCount");
+
+// Toggle the clicked item's saved state and update the count.
+tourList.addEventListener("click", event => {
+  const button = event.target.closest(".save-btn");
+  if (!button) return;
+
+  const id = Number(button.dataset.id);
+  const isSaved = button.classList.toggle("is-saved");
+
+  if (isSaved) {
+    savedIds.push(id);
+  } else {
+    savedIds.splice(savedIds.indexOf(id), 1);
+  }
+
+  button.textContent = isSaved ? "Saved" : "Save";
+  button.setAttribute("aria-pressed", isSaved);
+  savedCount.textContent = savedIds.length;
+});
